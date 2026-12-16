@@ -1,0 +1,528 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>QuizMaster X</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:Arial,sans-serif;background:#090d1b;color:#fff;padding-bottom:85px}
+button,input{font:inherit}
+button{border:0;cursor:pointer;color:white}
+.top{position:sticky;top:0;z-index:5;background:#171c39;padding:16px;display:flex;justify-content:space-between;align-items:center}
+.logo{font-size:21px;font-weight:900}.logo span{color:#22d3ee}
+.coins{background:#ffffff15;padding:9px 12px;border-radius:20px;color:#facc15}
+main{max-width:750px;margin:auto;padding:16px}
+.page{display:none}.page.active{display:block}
+.hero{padding:22px;border-radius:20px;background:linear-gradient(130deg,#6338bd,#253e91);margin-bottom:18px}
+.hero h1{margin-bottom:8px}.hero p{font-size:13px;color:#e2dcff;line-height:1.5}
+.title{font-size:18px;margin:20px 0 12px}
+.card{background:#151c31;border:1px solid #ffffff12;border-radius:16px;padding:15px}
+.grid{display:grid;grid-template-columns:repeat(2,1fr);gap:11px}
+.category{text-align:left;min-height:110px}.category .emoji{font-size:29px;margin-bottom:8px}.category small{display:block;color:#aab4ce;margin-top:6px}
+.pills{display:flex;gap:8px;flex-wrap:wrap}
+.pill{padding:10px 13px;border-radius:10px;background:#202a43;color:#cbd5e1}
+.pill.selected{background:#8055ed;color:white}
+.primary{background:linear-gradient(110deg,#8b5cf6,#5368ed);padding:13px;border-radius:11px;width:100%;font-weight:bold;margin-top:11px}
+.secondary{background:#ffffff18;padding:10px 14px;border-radius:10px}
+.danger{background:#bd3452;padding:10px 14px;border-radius:10px}
+.field{margin:13px 0}.field label{display:block;color:#aab4ce;font-size:13px;margin-bottom:8px}
+.field input{width:100%;padding:13px;background:#202a43;color:white;border:1px solid #ffffff25;border-radius:10px;outline:none}
+.stat-grid{display:grid;grid-template-columns:repeat(2,1fr);gap:10px}
+.stat{background:#151c31;border-radius:15px;padding:15px}
+.stat .num{font-size:25px;font-weight:bold;margin:8px 0}
+.stat small,.muted{color:#aab4ce;font-size:13px}
+.bar{height:9px;background:#303b56;border-radius:10px;overflow:hidden;margin-top:10px}
+.bar div{height:100%;background:#22d3ee}
+.profile-head{text-align:center;padding:22px;background:#151c31;border-radius:17px}
+.avatar{width:80px;height:80px;border-radius:50%;background:linear-gradient(130deg,#8b5cf6,#22d3ee);display:grid;place-items:center;font-size:37px;margin:0 auto 12px}
+.rowline{display:flex;justify-content:space-between;gap:10px;padding:13px 0;border-bottom:1px solid #ffffff12;align-items:center}
+.bottom{position:fixed;bottom:0;left:0;right:0;background:#11182b;border-top:1px solid #ffffff20;display:flex;justify-content:space-around;padding:9px 2px;z-index:10}
+.nav{background:none;color:#9ca9c5;font-size:10px;display:flex;flex-direction:column;align-items:center;gap:4px;padding:3px}
+.nav span{font-size:20px}.nav.active{color:#b99aff}
+.quizbox{background:#151c31;padding:17px;border-radius:17px}
+.quiztop{display:flex;justify-content:space-between;color:#aab4ce;font-size:13px;margin-bottom:15px}
+.progress{height:7px;background:#303b56;border-radius:10px;overflow:hidden;margin-bottom:16px}
+.progress div{height:100%;background:#22d3ee}
+.question{font-size:20px;font-weight:bold;line-height:1.5;margin:20px 0}
+.option{width:100%;text-align:left;padding:14px;background:#202a43;border:1px solid #ffffff15;border-radius:11px;margin:6px 0}
+.option.correct{background:#145b43;border-color:#22c55e}
+.option.wrong{background:#702c42;border-color:#fb7185}
+.option:disabled{opacity:1}
+.feedback{min-height:25px;margin:10px 0;font-weight:bold}
+.game{background:#151c31;padding:16px;border-radius:16px;margin-bottom:13px}
+.gamearea{display:none;background:#202a43;padding:16px;border-radius:13px;margin-top:13px;text-align:center}
+.memory{display:grid;grid-template-columns:repeat(4,1fr);gap:7px;margin-top:12px}
+.memory button{height:55px;background:#39476a;border-radius:9px;font-size:23px}
+.big{width:100%;padding:24px 8px;border-radius:12px;background:#7542dc;margin-top:12px;font-weight:bold}
+.toast{display:none;position:fixed;bottom:90px;left:50%;transform:translateX(-50%);background:#293650;padding:12px 18px;border-radius:12px;z-index:30;text-align:center;max-width:90%}
+.modal{display:none;position:fixed;inset:0;background:#000b;z-index:50;align-items:center;justify-content:center;padding:20px}
+.modal.show{display:flex}
+.modalbox{width:100%;max-width:380px;background:#18223b;padding:22px;border-radius:18px}
+.modalbox h2{margin-bottom:15px}
+.modalbox input{width:100%;padding:13px;border-radius:10px;background:#263451;color:white;border:1px solid #ffffff30;margin:10px 0}
+.empty{text-align:center;color:#aab4ce;padding:20px}
+@media(min-width:600px){.grid{grid-template-columns:repeat(3,1fr)}.stat-grid{grid-template-columns:repeat(4,1fr)}}
+</style>
+</head>
+<body>
+<header class="top">
+ <div class="logo">QUIZ<span>MASTER</span> X</div>
+ <div class="coins">🪙 <b id="coinTop">0</b></div>
+</header>
+
+<main>
+<section class="page active" id="home">
+ <div class="hero">
+  <h1>Welcome to QuizMaster X!</h1>
+  <p>Play quizzes, challenge your brain and become a champion. 🏆</p>
+ </div>
+ <div class="title">🌐 Select Language</div>
+ <div class="pills" id="languages">
+  <button class="pill selected" data-v="en">English</button>
+  <button class="pill" data-v="hi">हिंदी</button>
+  <button class="pill" data-v="gu">ગુજરાતી</button>
+ </div>
+ <div class="title">🎯 Choose Category</div>
+ <div class="grid" id="categories"></div>
+ <div class="title">⚙️ Quiz Settings</div>
+ <div class="card">
+  <div class="field"><label>Difficulty</label>
+   <div class="pills" id="difficulties">
+    <button class="pill selected" data-v="Easy">Easy</button>
+    <button class="pill" data-v="Medium">Medium</button>
+    <button class="pill" data-v="Hard">Hard</button>
+   </div>
+  </div>
+  <div class="field"><label>Number of Questions</label>
+   <div class="pills" id="counts">
+    <button class="pill selected" data-v="5">5 Questions</button>
+    <button class="pill" data-v="10">10 Questions</button>
+    <button class="pill" data-v="15">15 Questions</button>
+   </div>
+  </div>
+ </div>
+ <button class="primary" onclick="startQuiz()">🚀 START QUIZ</button>
+ <div class="title">🔥 Daily Challenge</div>
+ <div class="card">
+  <h3>Complete today's challenge!</h3>
+  <p class="muted" style="margin-top:7px">Play one quiz and earn bonus coins.</p>
+  <div class="rowline"><span>Daily streak</span><b id="streak">0 🔥</b></div>
+  <div class="rowline"><span>Today's challenge</span><b id="dailyStatus">Pending</b></div>
+ </div>
+</section>
+
+<section class="page" id="dashboard">
+ <div class="hero"><h1>📊 Dashboard</h1><p>Your gaming progress.</p></div>
+ <div class="stat-grid">
+  <div class="stat">🎯<div class="num" id="played">0</div><small>Quizzes Played</small></div>
+  <div class="stat">⭐<div class="num" id="totalScore">0</div><small>Total Score</small></div>
+  <div class="stat">🪙<div class="num" id="totalCoins">0</div><small>Total Coins</small></div>
+  <div class="stat">🏆<div class="num" id="best">0</div><small>Best Score</small></div>
+ </div>
+ <div class="title">📈 Level Progress</div>
+ <div class="card"><div class="rowline"><b id="level">Level 1</b><span id="xp">0 / 100 XP</span></div><div class="bar"><div id="xpbar" style="width:0%"></div></div></div>
+ <div class="title">🕹️ Recent Activity</div>
+ <div class="card" id="recent"><div class="empty">No activity yet.</div></div>
+</section>
+
+<section class="page" id="games">
+ <div class="hero"><h1>🎮 Mini Games</h1><p>Three fun mini games!</p></div>
+ <div class="game"><h3>🧠 Memory Match</h3><p class="muted">Find matching pairs.</p><button class="primary" onclick="startMemory()">Play Memory</button><div class="gamearea" id="memoryArea"><p id="memoryStatus">Find pairs!</p><div class="memory" id="memoryGrid"></div></div></div>
+ <div class="game"><h3>⚡ Reaction Test</h3><p class="muted">Tap when the screen turns green.</p><button class="primary" onclick="startReaction()">Start Test</button><div class="gamearea" id="reactionArea"><p id="reactionText">Wait for green...</p><button class="big" id="reactionTap" onclick="reactionClick()">WAIT</button></div></div>
+ <div class="game"><h3>🎨 Color Challenge</h3><p class="muted">Choose the correct color.</p><button class="primary" onclick="startColor()">Play Challenge</button><div class="gamearea" id="colorArea"><h2 id="colorQuestion"></h2><div class="grid" id="colorOptions"></div><p id="colorScore"></p></div></div>
+</section>
+
+<section class="page" id="leaderboard">
+ <div class="hero"><h1>🏆 Leaderboard</h1><p>Compete and reach the top!</p></div>
+ <div class="card" id="leaderList"></div>
+</section>
+
+<section class="page" id="profile">
+ <div class="profile-head">
+  <div class="avatar" id="avatar">👤</div>
+  <h2 id="profileName">Player</h2>
+  <p class="muted" id="profileLevel">Level 1 Player</p>
+  <button class="primary" onclick="openEdit()">✏️ Edit Profile</button>
+ </div>
+ <div class="title">👤 My Profile</div>
+ <div class="card">
+  <div class="rowline"><span class="muted">Username</span><b id="profileName2">Player</b></div>
+  <div class="rowline"><span class="muted">Total Score</span><b id="profileScore">0</b></div>
+  <div class="rowline"><span class="muted">Coins</span><b id="profileCoins">0</b></div>
+  <div class="rowline"><span class="muted">Quizzes Played</span><b id="profilePlayed">0</b></div>
+ </div>
+ <div class="title">🏅 Achievements</div><div class="grid" id="achievements"></div>
+ <div class="title">📜 Quiz History</div><div class="card" id="history"><div class="empty">No history yet.</div></div>
+ <div class="title">⚙️ Settings</div>
+ <div class="card">
+  <div class="rowline"><span>🔊 Tap Sound</span><button class="secondary" id="effectsBtn" onclick="toggleEffects()">ON</button></div>
+  <div class="rowline"><span>🗑️ Reset Progress</span><button class="danger" onclick="openReset()">Reset</button></div>
+ </div>
+</section>
+
+<section class="page" id="quiz">
+ <div class="quizbox">
+  <div class="quiztop"><span id="quizCategory">Quiz</span><span>⏱️ <b id="timer">20</b>s</span></div>
+  <div class="progress"><div id="quizProgress"></div></div>
+  <div class="quiztop"><span id="questionNumber">Question 1</span><span id="quizPoints">0 Points</span></div>
+  <div class="question" id="questionText"></div>
+  <div id="options"></div>
+  <div class="feedback" id="feedback"></div>
+  <button class="primary" id="nextButton" style="display:none" onclick="nextQuestion()">NEXT ➜</button>
+  <button class="secondary" style="width:100%;margin-top:10px" onclick="openQuit()">Quit Quiz</button>
+ </div>
+</section>
+
+<section class="page" id="result">
+ <div class="hero" style="text-align:center"><div style="font-size:45px">🏆</div><h1>Quiz Completed!</h1><p>Great job! Keep learning.</p></div>
+ <div class="stat-grid">
+  <div class="stat">⭐<div class="num" id="resultScore">0</div><small>Score</small></div>
+  <div class="stat">✅<div class="num" id="resultCorrect">0</div><small>Correct</small></div>
+  <div class="stat">❌<div class="num" id="resultWrong">0</div><small>Wrong</small></div>
+  <div class="stat">🪙<div class="num" id="resultCoins">0</div><small>Coins</small></div>
+ </div>
+ <button class="primary" onclick="showPage('home')">🏠 Home</button>
+ <button class="secondary" style="width:100%;margin-top:10px" onclick="startQuiz()">🔄 Play Again</button>
+</section>
+</main>
+
+<nav class="bottom">
+ <button class="nav active" data-page="home"><span>🏠</span>Home</button>
+ <button class="nav" data-page="dashboard"><span>📊</span>Dashboard</button>
+ <button class="nav" data-page="games"><span>🎮</span>Games</button>
+ <button class="nav" data-page="leaderboard"><span>🏆</span>Ranks</button>
+ <button class="nav" data-page="profile"><span>👤</span>Profile</button>
+</nav>
+
+<div class="toast" id="toast"></div>
+
+<!-- Profile editor -->
+<div class="modal" id="editModal">
+ <div class="modalbox">
+  <h2>✏️ Edit Profile</h2>
+  <label class="muted">Player Name</label>
+  <input id="nameInput" maxlength="24" placeholder="Enter your name">
+  <label class="muted">Choose Avatar</label>
+  <div class="pills" id="avatarChoices">
+   <button class="pill" data-avatar="👤">👤</button>
+   <button class="pill" data-avatar="😎">😎</button>
+   <button class="pill" data-avatar="🦁">🦁</button>
+   <button class="pill" data-avatar="🚀">🚀</button>
+   <button class="pill" data-avatar="🐯">🐯</button>
+   <button class="pill" data-avatar="👑">👑</button>
+  </div>
+  <button class="primary" onclick="saveProfile()">SAVE PROFILE</button>
+  <button class="secondary" style="width:100%;margin-top:9px" onclick="closeModal('editModal')">CANCEL</button>
+ </div>
+</div>
+
+<!-- Confirmation popup -->
+<div class="modal" id="confirmModal">
+ <div class="modalbox">
+  <h2 id="confirmTitle">Are you sure?</h2>
+  <p id="confirmText" class="muted"></p>
+  <button class="primary" id="confirmYes">YES</button>
+  <button class="secondary" style="width:100%;margin-top:9px" onclick="closeModal('confirmModal')">CANCEL</button>
+ </div>
+</div>
+
+<script>
+const $=id=>document.getElementById(id);
+const categories=[
+{id:"gk",icon:"🌍",en:"General Knowledge",hi:"सामान्य ज्ञान",gu:"સામાન્ય જ્ઞાન"},
+{id:"science",icon:"🔬",en:"Science",hi:"विज्ञान",gu:"વિજ્ઞાન"},
+{id:"math",icon:"➗",en:"Mathematics",hi:"गणित",gu:"ગણિત"},
+{id:"computer",icon:"💻",en:"Computer",hi:"कंप्यूटर",gu:"કમ્પ્યુટર"},
+{id:"sports",icon:"⚽",en:"Sports",hi:"खेल",gu:"રમતગમત"},
+{id:"entertainment",icon:"🎬",en:"Entertainment",hi:"मनोरंजन",gu:"મનોરંજન"}
+];
+
+const bank={
+gk:[
+["What is the capital of India?",["Mumbai","New Delhi","Kolkata","Chennai"],1,"भारत की राजधानी क्या है?",["मुंबई","नई दिल्ली","कोलकाता","चेन्नई"],"ભારતની રાજધાની કઈ છે?",["મુંબઈ","નવી દિલ્હી","કોલકાતા","ચેન્નઈ"]],
+["Which is the largest ocean?",["Atlantic Ocean","Indian Ocean","Pacific Ocean","Arctic Ocean"],2,"सबसे बड़ा महासागर कौन सा है?",["अटलांटिक महासागर","हिंद महासागर","प्रशांत महासागर","आर्कटिक महासागर"],"સૌથી મોટો મહાસાગર કયો છે?",["એટલાન્ટિક મહાસાગર","હિંદ મહાસાગર","પ્રશાંત મહાસાગર","આર્કટિક મહાસાગર"]],
+["How many days are in a leap year?",["365","364","360","366"],3,"लीप वर्ष में कितने दिन होते हैं?",["365","364","360","366"],"લીપ વર્ષમાં કેટલા દિવસ હોય છે?",["365","364","360","366"]],
+["Which planet is called the Red Planet?",["Venus","Jupiter","Mars","Mercury"],2,"लाल ग्रह किसे कहते हैं?",["शुक्र","बृहस्पति","मंगल","बुध"],"લાલ ગ્રહ કયો છે?",["શુક્ર","ગુરુ","મંગળ","બુધ"]],
+["What is the national animal of India?",["Lion","Tiger","Elephant","Peacock"],1,"भारत का राष्ट्रीय पशु कौन है?",["शेर","बाघ","हाथी","मोर"],"ભારતનું રાષ્ટ્રીય પ્રાણી કયું છે?",["સિંહ","વાઘ","હાથી","મોર"]]
+],
+science:[
+["Which gas do plants absorb?",["Oxygen","Nitrogen","Carbon dioxide","Hydrogen"],2,"पौधे कौन सी गैस लेते हैं?",["ऑक्सीजन","नाइट्रोजन","कार्बन डाइऑक्साइड","हाइड्रोजन"],"છોડ કયો વાયુ શોષે છે?",["ઓક્સિજન","નાઇટ્રોજન","કાર્બન ડાયોક્સાઇડ","હાઇડ્રોજન"]],
+["What is H2O?",["Oxygen","Water","Salt","Hydrogen"],1,"H2O क्या है?",["ऑक्सीजन","पानी","नमक","हाइड्रोजन"],"H2O શું છે?",["ઓક્સિજન","પાણી","મીઠું","હાઇડ્રોજન"]],
+["Which organ pumps blood?",["Lungs","Brain","Kidney","Heart"],3,"खून पंप करने वाला अंग कौन सा है?",["फेफड़े","दिमाग","गुर्दा","हृदय"],"લોહી પંપ કરતું અંગ કયું છે?",["ફેફસાં","મગજ","કિડની","હૃદય"]],
+["What is the center of an atom called?",["Electron","Nucleus","Cell","Molecule"],1,"परमाणु के केंद्र को क्या कहते हैं?",["इलेक्ट्रॉन","नाभिक","कोशिका","अणु"],"પરમાણુના કેન્દ્રને શું કહે છે?",["ઇલેક્ટ્રોન","ન્યુક્લિયસ","કોષ","અણુ"]],
+["Which vitamin comes from sunlight?",["Vitamin A","Vitamin C","Vitamin D","Vitamin B"],2,"सूरज की रोशनी से कौन सा विटामिन मिलता है?",["विटामिन A","विटामिन C","विटामिन D","विटामिन B"],"સૂર્યપ્રકાશથી કયું વિટામિન મળે છે?",["વિટામિન A","વિટામિન C","વિટામિન D","વિટામિન B"]]
+],
+math:[
+["What is 12 × 8?",["86","96","92","108"],1,"12 × 8 कितना है?",["86","96","92","108"],"12 × 8 કેટલા થાય?",["86","96","92","108"]],
+["What is the square of 9?",["72","99","81","18"],2,"9 का वर्ग कितना है?",["72","99","81","18"],"9 નો વર્ગ કેટલો છે?",["72","99","81","18"]],
+["What is 100 divided by 4?",["20","40","10","25"],3,"100 को 4 से भाग देने पर कितना होगा?",["20","40","10","25"],"100 ને 4 વડે ભાગતા કેટલા થાય?",["20","40","10","25"]],
+["How many sides does a hexagon have?",["5","7","6","8"],2,"षट्भुज की कितनी भुजाएँ होती हैं?",["5","7","6","8"],"ષટ્કોણની કેટલી બાજુ હોય છે?",["5","7","6","8"]],
+["What is 15 + 27?",["40","32","52","42"],3,"15 + 27 कितना है?",["40","32","52","42"],"15 + 27 કેટલા થાય?",["40","32","52","42"]]
+],
+computer:[
+["What does CPU stand for?",["Computer Power Unit","Central Processing Unit","Central Program Utility","Control Processing User"],1,"CPU का पूरा नाम क्या है?",["कंप्यूटर पावर यूनिट","सेंट्रल प्रोसेसिंग यूनिट","सेंट्रल प्रोग्राम यूटिलिटी","कंट्रोल प्रोसेसिंग यूजर"],"CPU નું પૂરું નામ શું છે?",["કમ્પ્યુટર પાવર યુનિટ","સેન્ટ્રલ પ્રોસેસિંગ યુનિટ","સેન્ટ્રલ પ્રોગ્રામ યુટિલિટી","કંટ્રોલ પ્રોસેસિંગ યુઝર"]],
+["Which is an input device?",["Monitor","Speaker","Keyboard","Printer"],2,"इनपुट डिवाइस कौन सा है?",["मॉनिटर","स्पीकर","कीबोर्ड","प्रिंटर"],"ઇનપુટ ડિવાઇસ કયું છે?",["મોનિટર","સ્પીકર","કીબોર્ડ","પ્રિન્ટર"]],
+["What does WWW stand for?",["World Web Window","Wide World Wire","World Wide Web","Web World Work"],2,"WWW का पूरा नाम क्या है?",["वर्ल्ड वेब विंडो","वाइड वर्ल्ड वायर","वर्ल्ड वाइड वेब","वेब वर्ल्ड वर्क"],"WWW નું પૂરું નામ શું છે?",["વર્લ્ડ વેબ વિન્ડો","વાઇડ વર્લ્ડ વાયર","વર્લ્ડ વાઇડ વેબ","વેબ વર્લ્ડ વર્ક"]],
+["Which one is a web browser?",["Excel","Chrome","Paint","Calculator"],1,"वेब ब्राउज़र कौन सा है?",["एक्सेल","क्रोम","पेंट","कैलकुलेटर"],"વેબ બ્રાઉઝર કયું છે?",["એક્સેલ","ક્રોમ","પેઇન્ટ","કેલ્ક્યુલેટર"]],
+["What does USB stand for?",["United System Board","Universal System Base","User Serial Board","Universal Serial Bus"],3,"USB का पूरा नाम क्या है?",["यूनाइटेड सिस्टम बोर्ड","यूनिवर्सल सिस्टम बेस","यूजर सीरियल बोर्ड","यूनिवर्सल सीरियल बस"],"USB નું પૂરું નામ શું છે?",["યુનાઇટેડ સિસ્ટમ બોર્ડ","યુનિવર્સલ સિસ્ટમ બેઝ","યુઝર સિરિયલ બોર્ડ","યુનિવર્સલ સિરિયલ બસ"]]
+],
+sports:[
+["How many players are in a cricket team?",["10","12","11","9"],2,"क्रिकेट टीम में कितने खिलाड़ी होते हैं?",["10","12","11","9"],"ક્રિકેટ ટીમમાં કેટલા ખેલાડીઓ હોય છે?",["10","12","11","9"]],
+["Which sport uses a shuttlecock?",["Tennis","Badminton","Football","Hockey"],1,"शटलकॉक किस खेल में इस्तेमाल होता है?",["टेनिस","बैडमिंटन","फुटबॉल","हॉकी"],"શટલકોક કઈ રમતમાં વપરાય છે?",["ટેનિસ","બેડમિન્ટન","ફૂટબોલ","હોકી"]],
+["How many rings are in the Olympic symbol?",["4","6","7","5"],3,"ओलंपिक चिन्ह में कितने छल्ले हैं?",["4","6","7","5"],"ઓલિમ્પિક ચિહ્નમાં કેટલા રિંગ છે?",["4","6","7","5"]],
+["Which sport is played at Wimbledon?",["Cricket","Golf","Tennis","Rugby"],2,"विंबलडन किस खेल से जुड़ा है?",["क्रिकेट","गोल्फ","टेनिस","रग्बी"],"વિમ્બલ્ડન કઈ રમત સાથે જોડાયેલું છે?",["ક્રિકેટ","ગોલ્ફ","ટેનિસ","રગ્બી"]],
+["What is Japan's traditional wrestling sport?",["Cricket","Sumo","Hockey","Football"],1,"जापान की पारंपरिक कुश्ती कौन सी है?",["क्रिकेट","सूमो","हॉकी","फुटबॉल"],"જાપાનની પરંપરાગત કુસ્તી કઈ છે?",["ક્રિકેટ","સુમો","હોકી","ફૂટબોલ"]]
+],
+entertainment:[
+["Who is known as the King of Pop?",["Elvis Presley","Justin Bieber","Michael Jackson","Ed Sheeran"],2,"किंग ऑफ पॉप किसे कहा जाता है?",["एल्विस प्रेस्ली","जस्टिन बीबर","माइकल जैक्सन","एड शीरन"],"કિંગ ઓફ પોપ કોને કહેવાય છે?",["એલ્વિસ પ્રેસ્લી","જસ્ટિન બીબર","માઇકલ જેક્સન","એડ શીરન"]],
+["Which is a famous animated mouse?",["Tom","Mickey Mouse","Donald Duck","Goofy"],1,"प्रसिद्ध कार्टून चूहा कौन है?",["टॉम","मिकी माउस","डोनाल्ड डक","गूफी"],"પ્રસિદ્ધ કાર્ટૂન ઉંદર કોણ છે?",["ટોમ","મિકી માઉસ","ડોનાલ્ડ ડક","ગૂફી"]],
+["Which platform is used for watching videos?",["Calculator","Maps","YouTube","Calendar"],2,"वीडियो देखने का प्लेटफॉर्म कौन सा है?",["कैलकुलेटर","मैप्स","यूट्यूब","कैलेंडर"],"વિડિયો જોવા માટે કયું પ્લેટફોર્મ છે?",["કેલ્ક્યુલેટર","મેપ્સ","યુટ્યુબ","કેલેન્ડર"]],
+["Which instrument has black and white keys?",["Drum","Flute","Guitar","Piano"],3,"काले और सफेद बटन वाला वाद्य कौन सा है?",["ड्रम","बांसुरी","गिटार","पियानो"],"કાળી અને સફેદ કી ધરાવતું વાદ્ય કયું છે?",["ડ્રમ","વાંસળી","ગિટાર","પિયાનો"]],
+["Which is a famous film award?",["Grammy","Oscar","Pulitzer","Nobel"],1,"फिल्मों का प्रसिद्ध पुरस्कार कौन सा है?",["ग्रैमी","ऑस्कर","पुलित्जर","नोबेल"],"ફિલ્મ માટેનો પ્રસિદ્ધ એવોર્ડ કયો છે?",["ગ્રેમી","ઓસ્કાર","પુલિત્ઝર","નોબેલ"]]
+]
+};
+
+let data={name:"Player",avatar:"👤",coins:0,score:0,played:0,best:0,history:[],achievements:[],effects:true,streak:0,lastDay:"",dailyDone:""};
+try{data=Object.assign(data,JSON.parse(localStorage.getItem("qmx_clean_final")||"{}"))}catch(e){}
+let lang="en",difficulty="Easy",count=5,category="gk";
+let quiz=[],qi=0,score=0,right=0,wrong=0,time=20,timer=null,answered=false,selectedAvatar=data.avatar;
+
+function save(){try{localStorage.setItem("qmx_clean_final",JSON.stringify(data))}catch(e){}updateUI()}
+function toast(s){$("toast").textContent=s;$("toast").style.display="block";setTimeout(()=>$("toast").style.display="none",2000)}
+function showPage(id){
+ clearInterval(timer);
+ document.querySelectorAll(".page").forEach(p=>p.classList.remove("active"));
+ $(id).classList.add("active");
+ document.querySelectorAll(".nav").forEach(b=>b.classList.toggle("active",b.dataset.page===id));
+ updateUI();window.scrollTo(0,0);
+}
+document.querySelectorAll(".nav").forEach(b=>b.onclick=()=>showPage(b.dataset.page));
+
+function setupPills(id,fn){
+ document.querySelectorAll("#"+id+" .pill").forEach(b=>b.onclick=()=>{
+ document.querySelectorAll("#"+id+" .pill").forEach(x=>x.classList.remove("selected"));
+ b.classList.add("selected");fn(b.dataset.v);
+ });
+}
+setupPills("languages",v=>{lang=v;renderCategories()});
+setupPills("difficulties",v=>difficulty=v);
+setupPills("counts",v=>count=Number(v));
+
+function renderCategories(){
+ $("categories").innerHTML=categories.map(c=>`<button class="card category" onclick="chooseCategory('${c.id}')"><div class="emoji">${c.icon}</div><b>${c[lang]}</b><small>Play Quiz →</small></button>`).join("");
+}
+function chooseCategory(id){category=id;startQuiz()}
+renderCategories();
+
+/* Correct answer is tracked by its text, then options are shuffled. */
+function makeQuestion(raw){
+ let text=raw[0],opts=raw[1].slice(),answer=raw[2];
+ if(lang==="hi"){text=raw[3];opts=raw[4].slice()}
+ if(lang==="gu"){text=raw[5];opts=raw[6].slice()}
+ let correctText=opts[answer];
+ for(let i=opts.length-1;i>0;i--){
+  let j=Math.floor(Math.random()*(i+1));
+  [opts[i],opts[j]]=[opts[j],opts[i]];
+ }
+ return {text,options:opts,answer:opts.indexOf(correctText)};
+}
+function startQuiz(){
+ clearInterval(timer);
+ let pool=bank[category]||bank.gk;
+ let shuffled=pool.slice().sort(()=>Math.random()-.5);
+ quiz=[];
+ for(let i=0;i<count;i++)quiz.push(makeQuestion(shuffled[i%shuffled.length]));
+ qi=0;score=0;right=0;wrong=0;
+ $("quizCategory").textContent=categories.find(c=>c.id===category)[lang];
+ showPage("quiz");renderQuestion();
+}
+function renderQuestion(){
+ clearInterval(timer);answered=false;time=20;
+ let q=quiz[qi];
+ $("questionText").textContent=q.text;
+ $("questionNumber").textContent=`Question ${qi+1} / ${quiz.length}`;
+ $("quizPoints").textContent=score+" Points";
+ $("timer").textContent=time;
+ $("quizProgress").style.width=(qi/quiz.length*100)+"%";
+ $("feedback").textContent="";$("nextButton").style.display="none";
+ $("options").innerHTML=q.options.map((o,i)=>`<button class="option" onclick="answerQuestion(${i})">${["A","B","C","D"][i]}. ${o}</button>`).join("");
+ timer=setInterval(()=>{time--;$("timer").textContent=time;if(time<=0){clearInterval(timer);answerQuestion(-1)}},1000);
+}
+function answerQuestion(choice){
+ if(answered)return;
+ answered=true;clearInterval(timer);
+ let q=quiz[qi],buttons=[...document.querySelectorAll(".option")];
+ buttons.forEach((b,i)=>{b.disabled=true;if(i===q.answer)b.classList.add("correct")});
+ if(choice===q.answer){
+  right++;let points=difficulty==="Easy"?10:difficulty==="Medium"?15:20;
+  score+=points;$("feedback").textContent="✅ Correct! +"+points+" points";correctSound();
+ }else{
+  wrong++;if(choice>=0)buttons[choice].classList.add("wrong");
+  $("feedback").textContent=choice===-1?"⏰ Time is up!":"❌ Correct answer: "+q.options[q.answer];wrongSound();
+ }
+ $("quizPoints").textContent=score+" Points";
+ $("nextButton").style.display="block";
+ $("nextButton").textContent=qi===quiz.length-1?"SEE RESULT 🏆":"NEXT QUESTION ➜";
+}
+function nextQuestion(){
+ if(!answered)return;
+ if(qi<quiz.length-1){qi++;renderQuestion()}else finishQuiz();
+}
+function finishQuiz(){
+ clearInterval(timer);
+ let earned=Math.floor(score/10)+right*2;
+ data.played++;data.score+=score;data.coins+=earned;data.best=Math.max(data.best,score);
+ data.history.unshift({category:categories.find(c=>c.id===category)[lang],score,date:new Date().toLocaleDateString()});
+ data.history=data.history.slice(0,20);
+ if(data.played>=1)unlock("first","First Quiz","🎯");
+ if(data.played>=5)unlock("five","Quiz Explorer","🌟");
+ if(data.played>=10)unlock("ten","Quiz Master","🏆");
+ if(right===quiz.length)unlock("perfect","Perfect Quiz","🧠");
+ updateDaily();
+ save();
+ $("resultScore").textContent=score;$("resultCorrect").textContent=right;$("resultWrong").textContent=wrong;$("resultCoins").textContent=earned;
+ showPage("result");winSound();
+}
+function unlock(id,name,icon){if(!data.achievements.some(a=>a.id===id))data.achievements.push({id,name,icon})}
+
+/* Profile editor uses an in-app form, not browser prompts. */
+function openEdit(){
+ selectedAvatar=data.avatar;
+ $("nameInput").value=data.name;
+ document.querySelectorAll("#avatarChoices .pill").forEach(b=>b.classList.toggle("selected",b.dataset.avatar===selectedAvatar));
+ $("editModal").classList.add("show");
+}
+document.querySelectorAll("#avatarChoices .pill").forEach(b=>b.onclick=()=>{
+ selectedAvatar=b.dataset.avatar;
+ document.querySelectorAll("#avatarChoices .pill").forEach(x=>x.classList.toggle("selected",x===b));
+});
+function saveProfile(){
+ let name=$("nameInput").value.trim();
+ if(!name){toast("Please enter a player name");$("nameInput").focus();return}
+ data.name=name;data.avatar=selectedAvatar;save();closeModal("editModal");toast("Profile saved!");
+}
+function closeModal(id){$(id).classList.remove("show")}
+function askConfirm(title,message,action){
+ $("confirmTitle").textContent=title;$("confirmText").textContent=message;
+ $("confirmModal").classList.add("show");
+ $("confirmYes").onclick=()=>{closeModal("confirmModal");action()};
+}
+function openQuit(){askConfirm("Quit Quiz?","Your current quiz progress will not be saved.",()=>showPage("home"))}
+function openReset(){askConfirm("Reset Progress?","Your scores, coins and history will be cleared.",()=>{
+ let name=data.name,avatar=data.avatar;
+ data={name,avatar,coins:0,score:0,played:0,best:0,history:[],achievements:[],effects:true,streak:0,lastDay:"",dailyDone:""};
+ save();toast("Progress reset");
+})}
+function toggleEffects(){data.effects=!data.effects;save();toast(data.effects?"Tap sound ON":"Tap sound OFF")}
+
+function updateDaily(){
+ let today=new Date().toDateString();
+ if(data.dailyDone===today)return;
+ if(data.lastDay!==today){
+  let yesterday=new Date(Date.now()-86400000).toDateString();
+  data.streak=data.lastDay===yesterday?data.streak+1:1;
+  data.lastDay=today;
+ }
+ data.dailyDone=today;data.coins+=10;
+ toast("Daily Challenge complete! +10 bonus coins");
+}
+function updateUI(){
+ $("coinTop").textContent=data.coins;
+ $("played").textContent=data.played;$("totalScore").textContent=data.score;$("totalCoins").textContent=data.coins;$("best").textContent=data.best;
+ let lv=Math.floor(data.score/100)+1,x=data.score%100;
+ $("level").textContent="Level "+lv;$("xp").textContent=x+" / 100 XP";$("xpbar").style.width=x+"%";
+ $("profileName").textContent=data.name;$("profileName2").textContent=data.name;$("avatar").textContent=data.avatar;
+ $("profileLevel").textContent="Level "+lv+" Player";$("profileScore").textContent=data.score;$("profileCoins").textContent=data.coins;$("profilePlayed").textContent=data.played;
+ $("streak").textContent=data.streak+" 🔥";
+ $("dailyStatus").textContent=data.dailyDone===new Date().toDateString()?"Completed ✅":"Pending";
+ $("recent").innerHTML=data.history.length?data.history.slice(0,4).map(h=>`<div class="rowline"><span>${h.category}<br><small class="muted">${h.date}</small></span><b>${h.score} pts</b></div>`).join(""):'<div class="empty">No activity yet.</div>';
+ $("history").innerHTML=data.history.length?data.history.map(h=>`<div class="rowline"><span>${h.category}<br><small class="muted">${h.date}</small></span><b>${h.score} pts</b></div>`).join(""):'<div class="empty">No history yet.</div>';
+ let all=[["first","First Quiz","🎯"],["five","Quiz Explorer","🌟"],["ten","Quiz Master","🏆"],["perfect","Perfect Quiz","🧠"]];
+ $("achievements").innerHTML=all.map(a=>{let ok=data.achievements.some(x=>x.id===a[0]);return `<div class="card" style="text-align:center;opacity:${ok?1:.4}"><div style="font-size:27px">${a[2]}</div><b>${a[1]}</b><small class="muted" style="display:block">${ok?"Unlocked":"Locked"}</small></div>`}).join("");
+ let ranks=[{name:data.name,score:data.score},{name:"Quiz Champion",score:950},{name:"Brain Master",score:780},{name:"Star Player",score:620}].sort((a,b)=>b.score-a.score);
+ $("leaderList").innerHTML=ranks.map((r,i)=>`<div class="rowline"><b>${["🥇","🥈","🥉","🏅"][i]} ${r.name}</b><b>${r.score} pts</b></div>`).join("");
+ $("effectsBtn").textContent=data.effects?"ON":"OFF";
+}
+
+/* TAP SOUND ONLY - no background music */
+let audioCtx=null;
+function audio(){
+ if(!audioCtx)audioCtx=new(window.AudioContext||window.webkitAudioContext)();
+ if(audioCtx.state==="suspended")audioCtx.resume();
+ return audioCtx;
+}
+function tone(freq,duration=.07,type="square",volume=.025){
+ try{
+  let c=audio(),o=c.createOscillator(),g=c.createGain();
+  o.type=type;o.frequency.value=freq;
+  g.gain.setValueAtTime(volume,c.currentTime);
+  g.gain.exponentialRampToValueAtTime(.001,c.currentTime+duration);
+  o.connect(g);g.connect(c.destination);o.start();o.stop(c.currentTime+duration);
+ }catch(e){}
+}
+function tapSound(){if(data.effects)tone(650,.055,"square",.025)}
+function correctSound(){if(data.effects){tone(520,.12,"sine",.05);setTimeout(()=>tone(780,.14,"sine",.05),110)}}
+function wrongSound(){if(data.effects)tone(170,.18,"sawtooth",.035)}
+function winSound(){if(data.effects)[523,659,784,1046].forEach((f,i)=>setTimeout(()=>tone(f,.18,"triangle",.05),i*120))}
+document.addEventListener("click",e=>{
+ if(e.target.closest("button"))tapSound();
+});
+
+/* MEMORY MATCH */
+let memoryValues=[],opened=[],found=[],locked=false;
+function startMemory(){
+ $("memoryArea").style.display="block";
+ memoryValues=["🍎","🍌","🍇","🍉","🍓","🍒","🍍","🥝","🍎","🍌","🍇","🍉","🍓","🍒","🍍","🥝"];
+ memoryValues.sort(()=>Math.random()-.5);opened=[];found=[];locked=false;drawMemory();
+}
+function drawMemory(){
+ $("memoryGrid").innerHTML=memoryValues.map((v,i)=>`<button onclick="flipMemory(${i})">${found.includes(i)||opened.includes(i)?v:"❔"}</button>`).join("");
+ $("memoryStatus").textContent="Pairs found: "+found.length/2+" / 8";
+}
+function flipMemory(i){
+ if(locked||opened.includes(i)||found.includes(i))return;
+ opened.push(i);drawMemory();
+ if(opened.length===2){
+  locked=true;setTimeout(()=>{
+   if(memoryValues[opened[0]]===memoryValues[opened[1]])found.push(...opened);
+   opened=[];locked=false;drawMemory();
+   if(found.length===16){$("memoryStatus").textContent="🎉 You won! +10 coins";data.coins+=10;save();winSound()}
+  },650);
+ }
+}
+
+/* REACTION TEST */
+let reactionReady=false,reactionStart=0,reactionTimeout=null;
+function startReaction(){
+ clearTimeout(reactionTimeout);$("reactionArea").style.display="block";reactionReady=false;
+ $("reactionText").textContent="Wait for green...";$("reactionTap").textContent="WAIT";$("reactionTap").style.background="#7542dc";
+ reactionTimeout=setTimeout(()=>{reactionReady=true;reactionStart=Date.now();$("reactionText").textContent="TAP NOW!";$("reactionTap").textContent="TAP!";$("reactionTap").style.background="#16a34a"},1500+Math.random()*2500);
+}
+function reactionClick(){
+ if(!reactionReady){clearTimeout(reactionTimeout);$("reactionText").textContent="Too early! Try again.";wrongSound();return}
+ let ms=Date.now()-reactionStart;reactionReady=false;$("reactionText").textContent="Your time: "+ms+" ms";
+ $("reactionTap").textContent="PLAY AGAIN";$("reactionTap").style.background="#7542dc";
+ if(ms<500){data.coins+=5;save();winSound();toast("Great reaction! +5 coins")}
+}
+
+/* COLOR CHALLENGE */
+let colorAnswer="",colorPoints=0;
+const colorList=["RED","BLUE","GREEN","YELLOW"];
+function startColor(){colorPoints=0;$("colorArea").style.display="block";nextColor()}
+function nextColor(){
+ colorAnswer=colorList[Math.floor(Math.random()*4)];
+ $("colorQuestion").textContent="Find "+colorAnswer;
+ $("colorOptions").innerHTML=colorList.slice().sort(()=>Math.random()-.5).map(c=>`<button class="primary" style="background:${c.toLowerCase()==="yellow"?"#b38a16":c.toLowerCase()}" onclick="chooseColor('${c}')">${c}</button>`).join("");
+ $("colorScore").textContent="Score: "+colorPoints;
+}
+function chooseColor(c){
+ if(c===colorAnswer){colorPoints++;tone(650,.1);if(colorPoints%5===0){data.coins+=3;save();toast("+3 bonus coins!")}}
+ else{colorPoints=Math.max(0,colorPoints-1);wrongSound()}
+ nextColor();
+}
+updateUI();
+</script>
+</body>
+</html>
